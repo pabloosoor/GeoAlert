@@ -75,7 +75,7 @@ export default function SettingsScreen() {
 
   return (
     <>
-      <ScrollView className="flex-1 bg-[#052626] px-5 pt-16">
+      <ScrollView className="flex-1 bg-[#052626] px-5 py-16">
 
         {/* SECCIÓN: SONIDO */}
         <View className="flex-row items-center mb-4 ml-1">
@@ -241,6 +241,7 @@ export default function SettingsScreen() {
           )}
         </TouchableOpacity>
 
+      <View className='h-24'></View>
       </ScrollView>
 
       {/* Modal selector de tono */}

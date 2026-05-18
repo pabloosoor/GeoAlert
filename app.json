@@ -4,10 +4,15 @@
     "slug": "geoalert",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/appicon.png",
     "scheme": "geoalert",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/logo.png", 
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFF3" 
+    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.geoalertuda.geoalert",

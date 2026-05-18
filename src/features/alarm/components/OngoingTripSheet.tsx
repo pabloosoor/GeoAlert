@@ -18,7 +18,7 @@ export const OngoingTripSheet = ({
   onCancelAlarm,
   onDismiss,
 }: OngoingTripSheetProps) => {
-  const snapPoints = useMemo(() => ['21%'], []);
+  const snapPoints = useMemo(() => ['30%'], []);
 
   const formatDistance = (distanceInMeters: number): string => {
     if (distanceInMeters >= 500) {
@@ -37,7 +37,7 @@ export const OngoingTripSheet = ({
       onDismiss={onDismiss}
     >
       <BottomSheetView style={{ flex: 1 }}>
-        <View className="flex-1 flex-col items-center justify-between px-6">
+        <View className="flex-1 flex-col items-center justify-between px-6 pb-14">
 
           <View className="items-center w-full gap-4 ">
             <Text className="text-sm text-gray-900">

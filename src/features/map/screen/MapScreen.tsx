@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Text,
   InteractionManager,
+  Image,
 } from "react-native";
 import {
   PROVIDER_GOOGLE,
@@ -43,12 +44,10 @@ const GOOGLE_MAPS_APIKEY =
     ? process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY_IOS!
     : process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY_ANDROID!;
 
-/** Botón “mi ubicación” nativo de Google + margen, y espacio del tab bar */
 const NATIVE_MY_LOCATION_WIDTH = 56;
 const NATIVE_MY_LOCATION_MARGIN = 16;
 const TAB_BAR_CLEARANCE = Platform.OS === "ios" ? 88 : 96;
 const FAB_STACK_GAP = 12;
-/** Amarillo encima del nativo; verde a la izquierda, misma altura */
 const fabRowBottom =
   TAB_BAR_CLEARANCE +
   NATIVE_MY_LOCATION_MARGIN +
@@ -164,8 +163,8 @@ export const MapScreen = () => {
           provider={PROVIDER_GOOGLE}
           style={styles.map}
           showsUserLocation={!state.isTripActive}
-          showsMyLocationButton={true}
-          mapPadding={{ top: 0, right: 10, bottom: 70, left: 0 }}
+         showsMyLocationButton={!state.isTripActive}
+          mapPadding={{  top: Platform.OS === 'android' ? 100 : 0, right: 10, bottom: 70, left: 0 }}
           onPanDrag={actions.handleMapDrag}
           initialRegion={{
             latitude: -32.8895,
@@ -198,16 +197,25 @@ export const MapScreen = () => {
                 strokeWidth={2}
               />
               <Marker
-                pinColor="#89B091"
                 coordinate={{
                   latitude: alarm.latitude,
                   longitude: alarm.longitude,
                 }}
-              />
+                anchor={{ x: 0.5, y: 1 }}
+              >
+                <Image
+                  source={require('../../../../assets/images/marker.png')}
+                  style={{
+                    width: 30,
+                    height: 30
+                  }}
+                  resizeMode="contain"
+                />
+              </Marker>
             </React.Fragment>
           ))}
 
-          {state.selectedLocation && (
+          {!state.isTripActive && state.selectedLocation && (
             <>
               <Circle
                 center={state.selectedLocation}
@@ -217,13 +225,22 @@ export const MapScreen = () => {
                 strokeWidth={2}
               />
               <Marker
-                pinColor="#0D393C"
                 coordinate={state.selectedLocation}
                 onPress={() =>
                   !state.isTripActive &&
                   refs.bottomSheetModalRef.current?.present()
                 }
-              />
+                anchor={{ x: 0.5, y: 1 }}
+              >
+                <Image
+                  source={require('../../../../assets/images/marker.png')}
+                  style={{
+                    width: 30,
+                    height: 30
+                  }}
+                  resizeMode="contain"
+                />
+              </Marker>
             </>
           )}
 
@@ -234,9 +251,7 @@ export const MapScreen = () => {
               flat
               anchor={{ x: 0.5, y: 0.5 }}
             >
-              <View>
-                <MousePointer2 size={24} color="#0D393C" fill="#0D393C" />
-              </View>
+              <MousePointer2 size={24} color="#0D393C" fill="#0D393C" />
             </Marker>
           )}
 
@@ -255,9 +270,9 @@ export const MapScreen = () => {
                 strokeColor={
                   ROUTE_STROKE_COLORS[index % ROUTE_STROKE_COLORS.length]
                 }
+                lineDashPattern={Platform.OS === 'ios' ? [0] : undefined}
                 mode="DRIVING"
                 precision="high"
-                lineDashPattern={[0]}
                 onReady={(result) => {
                   routeCoordsBufferRef.current[alarm.id] = result.coordinates;
                   scheduleFitToActiveRoutes();
@@ -274,7 +289,7 @@ export const MapScreen = () => {
               strokeColor="rgba(249, 191, 83, 1)"
               mode="DRIVING"
               precision="high"
-              lineDashPattern={[0]}
+              lineDashPattern={Platform.OS === 'ios' ? [0] : undefined}
               onReady={(result) => {
                 refs.mapRef.current?.fitToCoordinates(result.coordinates, {
                   edgePadding: { right: 50, bottom: 350, left: 50, top: 100 },
@@ -325,6 +340,7 @@ export const MapScreen = () => {
             onPress={actions.handleResumeTracking}
             activeOpacity={0.7}
             accessibilityLabel="Seguir mi ubicación"
+            className={!tripSheetUserDismissed ? "mb-14" : ""}
           >
             <Navigation size={24} color="#0D393C" />
           </TouchableOpacity>
@@ -336,13 +352,13 @@ export const MapScreen = () => {
               style={[
                 styles.badge,
                 state.trackingMode === "LOW" ||
-                state.trackingMode === "BALANCED"
+                  state.trackingMode === "BALANCED"
                   ? styles.lowResourceBadge
                   : styles.highPrecisionBadge,
               ]}
             >
               {state.trackingMode === "LOW" ||
-              state.trackingMode === "BALANCED" ? (
+                state.trackingMode === "BALANCED" ? (
                 <Leaf size={14} color="#0D393C" />
               ) : (
                 <Zap size={14} color="#F9BF53" />
@@ -350,7 +366,7 @@ export const MapScreen = () => {
               <View style={{ width: 6 }} />
               <Text style={styles.badgeText}>
                 {state.trackingMode === "LOW" ||
-                state.trackingMode === "BALANCED"
+                  state.trackingMode === "BALANCED"
                   ? "AHORRO DE RECURSOS"
                   : "ALTA PRECISIÓN"}
               </Text>
